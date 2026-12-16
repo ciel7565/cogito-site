@@ -150,9 +150,66 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4vw,52px);line-
 footer{padding:40px 0 50px;border-top:1px solid rgba(201,164,92,.14);font-size:12px;color:#6f6a5d;line-height:2}
 footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
+
+/* ===== flashy additions ===== */
+#cursor-glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:5;
+  background:radial-gradient(circle,rgba(232,207,149,.18),rgba(232,207,149,.06) 35%,transparent 70%);
+  transform:translate(-50%,-50%);transition:opacity .4s;mix-blend-mode:screen;will-change:transform}
+#cursor-dot{position:fixed;width:8px;height:8px;border-radius:50%;background:#e8cf95;pointer-events:none;z-index:6;
+  transform:translate(-50%,-50%);box-shadow:0 0 18px rgba(232,207,149,.9);transition:width .25s,height .25s,opacity .3s}
+#progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:200;
+  background:linear-gradient(90deg,#8a6d33,#e8cf95,#fff6dd);box-shadow:0 0 12px rgba(232,207,149,.8)}
+@media (hover:none){#cursor-glow,#cursor-dot{display:none}}
+
+.marquee{overflow:hidden;border-top:1px solid rgba(201,164,92,.22);border-bottom:1px solid rgba(201,164,92,.22);
+  background:linear-gradient(90deg,rgba(201,164,92,.06),transparent,rgba(201,164,92,.06));padding:26px 0}
+.marquee-track{display:flex;gap:60px;white-space:nowrap;width:max-content;animation:marq 26s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee span{font-family:var(--serif);font-size:clamp(26px,3.4vw,44px);letter-spacing:.02em;color:rgba(232,207,149,.75)}
+.marquee i{font-style:normal;color:var(--gold);font-size:.6em;vertical-align:middle}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+.tilt{transform-style:preserve-3d;transition:transform .25s ease,box-shadow .4s,border-color .5s;will-change:transform}
+.tilt:hover{box-shadow:0 24px 60px -20px rgba(232,207,149,.35)}
+.tilt > *{transform:translateZ(30px)}
+
+.set-title{position:relative;display:inline-block;perspective:900px}
+.set-title .ch{display:inline-block;opacity:0;transform:translateY(40px) rotateX(-80deg);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.set-title.on .ch{opacity:1;transform:none}
+
+#burst{position:fixed;inset:0;pointer-events:none;z-index:150;overflow:hidden}
+
+.sec-num{position:absolute;right:0;top:0;font-family:var(--latin);font-size:120px;line-height:1;color:rgba(232,207,149,.07);font-weight:700;pointer-events:none;user-select:none}
+
+#totop{position:fixed;right:26px;bottom:26px;width:52px;height:52px;border-radius:50%;border:1px solid rgba(201,164,92,.5);
+  background:rgba(7,7,10,.72);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;color:var(--gold2);
+  z-index:120;opacity:0;transform:translateY(18px);transition:.45s;cursor:pointer;font-size:18px}
+#totop.show{opacity:1;transform:none}
+#totop:hover{background:var(--gold);color:#0a0a0a}
+
+.btn.magnetic{transition:transform .25s cubic-bezier(.2,.8,.2,1),color .45s,border-color .45s}
+.glare{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,246,221,.16) 45%,transparent 60%);
+  transform:translateX(-120%);transition:transform .9s ease}
+.wcard:hover .glare,.area:hover .glare{transform:translateX(120%)}
+
+.spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#e8cf95;opacity:0;animation:spark 1.4s ease-out forwards}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+
+.shine-border{position:relative}
+.shine-border::after{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;
+  background:conic-gradient(from var(--ang,0deg),transparent 0%,rgba(232,207,149,.9) 12%,transparent 26%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:ang 4s linear infinite;pointer-events:none}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes ang{to{--ang:360deg}}
 </style>
 </head>
 <body>
+<div id="progress"></div>
+<div id="cursor-glow"></div>
+<div id="cursor-dot"></div>
+<div id="burst"></div>
+<button id="totop" aria-label="맨 위로">↑</button>
 
 <div id="loader">
   <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#e8cf95" stroke-width="1.4"/><path d="M50 26v48M26 50h48" stroke="#c9a45c" stroke-width="1"/></svg>
@@ -188,6 +245,10 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
   <div class="scroll-hint">SCROLL<i></i></div>
 </section>
 
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+<span>COGITO <i>✦</i></span><span>주식회사 코지토 <i>✦</i></span><span>응용 소프트웨어 개발 <i>✦</i></span><span>서비스 플랫폼 <i>✦</i></span><span>알지톡 <i>✦</i></span><span>달숨 <i>✦</i></span><span>COGITO <i>✦</i></span><span>주식회사 코지토 <i>✦</i></span><span>응용 소프트웨어 개발 <i>✦</i></span><span>서비스 플랫폼 <i>✦</i></span><span>알지톡 <i>✦</i></span><span>달숨 <i>✦</i></span>
+</div></div>
+
 <section id="about">
   <div class="wrap">
     <div class="kicker reveal">About Cogito</div>
@@ -199,8 +260,8 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
         <p>거창한 말보다 <strong>실제로 작동하는 제품</strong>을 먼저 만듭니다. 직접 기획하고, 만들고, 출시하고, 운영합니다.</p>
         <div class="stat-row">
           <div class="stat"><b data-count="2023">0</b><span>설립 연도</span></div>
-          <div class="stat"><b>2,000만</b><span>자본금 (원)</span></div>
-          <div class="stat"><b>40,000</b><span>발행주식 (주)</span></div>
+          <div class="stat"><b data-count="6">0</b><span>사업 분야</span></div>
+          <div class="stat"><b data-count="2">0</b><span>출시 제품</span></div>
         </div>
       </div>
       <div class="brain-box reveal">
@@ -230,33 +291,35 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
 
 <section id="areas">
   <div class="wrap">
+    <div class="sec-num">02</div>
     <div class="kicker reveal">Business Areas</div>
     <h2 class="reveal">코지토가 하는 <span class="gold-text">일</span></h2>
     <p class="lead reveal">등기된 사업 목적을 바탕으로, 소프트웨어 개발과 플랫폼 사업을 폭넓게 다룹니다.</p>
     <div class="area-grid">
-      <div class="area reveal"><svg viewBox="0 0 48 48"><path d="M14 16l-8 8 8 8M34 16l8 8-8 8M20 36l8-24"/></svg><div class="num">01</div><h3>응용 소프트웨어 개발·공급</h3><p>Application Software</p></div>
-      <div class="area reveal"><svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="22" rx="3"/><path d="M16 38h16M24 32v6"/></svg><div class="num">02</div><h3>서비스 플랫폼 기술 판매·임대</h3><p>Service Platform</p></div>
-      <div class="area reveal"><svg viewBox="0 0 48 48"><path d="M12 10h18l8 8v20H12z"/><path d="M30 10v8h8"/><path d="M18 26h12M18 32h8"/></svg><div class="num">03</div><h3>저작물 컴퓨터프로그램 제조·판매·임대</h3><p>Software Product</p></div>
-      <div class="area reveal"><svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="10" rx="2"/><rect x="10" y="22" width="28" height="10" rx="2"/><circle cx="16" cy="13" r="1.4"/><circle cx="16" cy="27" r="1.4"/></svg><div class="num">04</div><h3>정보처리·컴퓨터 운영</h3><p>IT Operation</p></div>
-      <div class="area reveal"><svg viewBox="0 0 48 48"><path d="M10 34l10-12 8 7 10-16"/><circle cx="10" cy="34" r="3"/><circle cx="38" cy="13" r="3"/></svg><div class="num">05</div><h3>소프트웨어 컨설팅·교육</h3><p>Consulting &amp; Education</p></div>
-      <div class="area reveal"><svg viewBox="0 0 48 48"><path d="M10 14h28l-3 20H13z"/><path d="M18 14a6 6 0 0 1 12 0"/></svg><div class="num">06</div><h3>전자상거래·통신판매</h3><p>E-Commerce</p></div>
+      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M14 16l-8 8 8 8M34 16l8 8-8 8M20 36l8-24"/></svg><div class="num">01</div><h3>응용 소프트웨어 개발·공급</h3><p>Application Software</p></div>
+      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="22" rx="3"/><path d="M16 38h16M24 32v6"/></svg><div class="num">02</div><h3>서비스 플랫폼 기술 판매·임대</h3><p>Service Platform</p></div>
+      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M12 10h18l8 8v20H12z"/><path d="M30 10v8h8"/><path d="M18 26h12M18 32h8"/></svg><div class="num">03</div><h3>저작물 컴퓨터프로그램 제조·판매·임대</h3><p>Software Product</p></div>
+      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="10" rx="2"/><rect x="10" y="22" width="28" height="10" rx="2"/><circle cx="16" cy="13" r="1.4"/><circle cx="16" cy="27" r="1.4"/></svg><div class="num">04</div><h3>정보처리·컴퓨터 운영</h3><p>IT Operation</p></div>
+      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M10 34l10-12 8 7 10-16"/><circle cx="10" cy="34" r="3"/><circle cx="38" cy="13" r="3"/></svg><div class="num">05</div><h3>소프트웨어 컨설팅·교육</h3><p>Consulting &amp; Education</p></div>
+      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M10 14h28l-3 20H13z"/><path d="M18 14a6 6 0 0 1 12 0"/></svg><div class="num">06</div><h3>전자상거래·통신판매</h3><p>E-Commerce</p></div>
     </div>
   </div>
 </section>
 
 <section id="works">
   <div class="wrap">
+    <div class="sec-num">03</div>
     <div class="kicker reveal">Works</div>
     <h2 class="reveal">직접 만드는 <span class="gold-text">프로젝트</span></h2>
     <div class="work-grid">
-      <div class="wcard reveal">
+      <div class="wcard reveal tilt"><span class="glare"></span>
         <svg class="deco" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34"/><path d="M50 16v68M16 50h68"/></svg>
         <div class="tag">Android · iOS</div>
         <h3>알지톡</h3>
         <p>내 목소리로 녹음한 소원을 반복해서 들려주는 모바일 앱. 소원을 녹음하고 나누는 소셜 기능을 담았습니다.</p>
         <div class="meta"><span>패키지 · com.museedle.algetalk</span><span>플랫폼 · Android / iOS</span></div>
       </div>
-      <div class="wcard reveal">
+      <div class="wcard reveal tilt"><span class="glare"></span>
         <svg class="deco" viewBox="0 0 100 100"><path d="M20 60c10-24 50-24 60 0"/><circle cx="50" cy="44" r="10"/></svg>
         <div class="tag">Android · iOS</div>
         <h3>달숨</h3>
@@ -271,6 +334,7 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
 
 <section id="company">
   <div class="wrap">
+    <div class="sec-num">04</div>
     <div class="kicker reveal">Company</div>
     <h2 class="reveal">회사 <span class="gold-text">정보</span></h2>
     <dl class="info-table reveal">
@@ -279,7 +343,6 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
       <div class="info-row"><dt>설립일</dt><dd>2023년 1월 26일</dd></div>
       <div class="info-row"><dt>사업자등록번호</dt><dd>587-87-02879</dd></div>
       <div class="info-row"><dt>법인등록번호</dt><dd>144911-0019099</dd></div>
-      <div class="info-row"><dt>자본금</dt><dd>20,000,000원 (발행주식 40,000주)</dd></div>
       <div class="info-row"><dt>본점</dt><dd>강원특별자치도 정선군 화암면 소금강로 1511, 1동 104호</dd></div>
       <div class="info-row"><dt>업태</dt><dd>정보통신업</dd></div>
       <div class="info-row"><dt>종목</dt><dd>응용 소프트웨어 개발 및 공급업 · 서비스 플랫폼 기술 판매 및 임대업 · 저작물 컴퓨터 프로그램 등 제조, 판매, 임대업</dd></div>
@@ -289,17 +352,17 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
 
 <section id="contact">
   <div class="wrap">
-    <div class="contact-box reveal">
+    <div class="contact-box reveal shine-border">
       <div>
         <div class="kicker">Contact</div>
         <h2>함께할 일이 있다면<br><span class="gold-text">연락 주세요</span></h2>
         <p class="lead" style="margin-top:18px">소프트웨어 개발, 플랫폼 협업, 구매 문의 모두 환영합니다.</p>
         <div class="hero-btns" style="opacity:1;animation:none">
-          <a class="btn solid" href="mailto:ciel7565@naver.com">이메일 문의</a>
+          <a class="btn solid" href="mailto:eepram@naver.com">이메일 문의</a>
         </div>
       </div>
       <ul class="cinfo">
-        <li><span class="k">이메일</span><a href="mailto:ciel7565@naver.com">ciel7565@naver.com</a></li>
+        <li><span class="k">이메일</span><a href="mailto:eepram@naver.com">eepram@naver.com</a></li>
         <li><span class="k">주소</span><span>강원특별자치도 정선군 화암면<br>소금강로 1511, 1동 104호</span></li>
         <li><span class="k">대표</span><span>전찬웅</span></li>
         <li><span class="k">사업자</span><span>587-87-02879</span></li>
@@ -360,6 +423,68 @@ document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
     gl.drawArrays(gl.POINTS,0,N);
     c.style.transform=`translate(${mx*30}px,${my*30}px) scale(1.04)`;
     requestAnimationFrame(loop)})(t0);
+})();
+
+/* ===== flashy additions ===== */
+(function(){
+  var dot=document.getElementById('cursor-dot'), glow=document.getElementById('cursor-glow');
+  var gx=innerWidth/2,gy=innerHeight/2,tx=gx,ty=gy,dgx=gx,dgy=gy;
+  addEventListener('mousemove',function(e){tx=e.clientX;ty=e.clientY;dot.style.left=tx+'px';dot.style.top=ty+'px'});
+  (function f(){dgx+=(tx-dgx)*.09;dgy+=(ty-dgy)*.09;glow.style.left=dgx+'px';glow.style.top=dgy+'px';requestAnimationFrame(f)})();
+  addEventListener('mouseover',function(e){if(e.target.closest('a,button,.area,.wcard,.tcard,.study')){dot.style.width='26px';dot.style.height='26px';dot.style.opacity='.5'}else{dot.style.width='8px';dot.style.height='8px';dot.style.opacity='1'}});
+
+  var pr=document.getElementById('progress');
+  addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-innerHeight)*100;pr.style.width=p+'%'},{passive:true});
+
+  var top=document.getElementById('totop');
+  addEventListener('scroll',function(){top.classList.toggle('show',scrollY>600)},{passive:true});
+  top.onclick=function(){scrollTo({top:0,behavior:'smooth'})};
+
+  /* tilt cards */
+  document.querySelectorAll('.tilt').forEach(function(c){
+    c.addEventListener('mousemove',function(e){
+      var r=c.getBoundingClientRect();
+      var px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
+      c.style.transform='perspective(900px) rotateY('+(px*10)+'deg) rotateX('+(-py*10)+'deg) translateY(-8px)';
+    });
+    c.addEventListener('mouseleave',function(){c.style.transform=''});
+  });
+
+  /* click burst */
+  var burst=document.getElementById('burst');
+  addEventListener('click',function(e){
+    for(var i=0;i<18;i++){
+      var sp=document.createElement('span');sp.className='spark';
+      sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';
+      var a=Math.random()*6.283,d=30+Math.random()*90;
+      sp.style.setProperty('--dx',Math.cos(a)*d+'px');
+      sp.style.setProperty('--dy',Math.sin(a)*d+'px');
+      sp.style.background=Math.random()>.5?'#e8cf95':'#fff6dd';
+      burst.appendChild(sp);
+      setTimeout(function(el){return function(){el.remove()}}(sp),1500);
+    }
+  });
+
+  /* title character reveal */
+  document.querySelectorAll('h2 .gold-text').forEach(function(el){
+    var txt=el.textContent; el.innerHTML='';
+    el.classList.add('set-title');
+    txt.split('').forEach(function(ch,i){
+      var c=document.createElement('span'); c.className='ch'; c.textContent=ch===' '?'\u00a0':ch;
+      c.style.transitionDelay=(i*40)+'ms'; el.appendChild(c);
+    });
+  });
+  var tio=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){var chs=e.target.querySelectorAll('.ch');chs.forEach(function(c){setTimeout(function(){c.style.opacity='1';c.style.transform='none'},0)});e.target.classList.add('on');tio.unobserve(e.target)}
+  })},{threshold:.4});
+  document.querySelectorAll('.set-title').forEach(function(el){tio.observe(el)});
+
+  /* magnetic buttons */
+  document.querySelectorAll('.btn').forEach(function(b){
+    b.classList.add('magnetic');
+    b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();var px=e.clientX-r.left-r.width/2,py=e.clientY-r.top-r.height/2;b.style.transform='translate('+px*.25+'px,'+py*.35+'px)'});
+    b.addEventListener('mouseleave',function(){b.style.transform=''});
+  });
 })();
 </script>
 </body>
