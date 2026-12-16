@@ -202,10 +202,35 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
   animation:ang 4s linear infinite;pointer-events:none}
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes ang{to{--ang:360deg}}
+
+/* ===== round 2 flashy ===== */
+#dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:.55}
+#dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;z-index:110}
+@media(max-width:900px){#dots{display:none}}
+#dots a{display:block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(201,164,92,.6);transition:.4s}
+#dots a.on{background:var(--gold2);box-shadow:0 0 12px var(--gold2);transform:scale(1.35)}
+#dots a:hover{border-color:var(--gold2)}
+
+.hero-img{animation:kb 24s ease-in-out infinite alternate;will-change:transform}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+
+.hero-title-line{overflow:hidden}
+#typed{display:inline-block;border-right:2px solid var(--gold2);padding-right:4px}
+
+.glow-border{transition:box-shadow .5s,border-color .5s}
+.glow-border:hover{box-shadow:0 0 0 1px rgba(232,207,149,.5),0 0 46px -8px rgba(232,207,149,.55)}
+
+.rise{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rise.on{opacity:1;transform:none}
+
+#loader .pct{font-family:var(--latin);font-size:12px;letter-spacing:.3em;color:var(--gold)}
+
 </style>
 </head>
 <body>
 <div id="progress"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<nav id="dots" aria-label="섹션 이동"><a href="#hero"></a><a href="#about"></a><a href="#areas"></a><a href="#works"></a><a href="#company"></a><a href="#contact"></a></nav>
 <div id="cursor-glow"></div>
 <div id="cursor-dot"></div>
 <div id="burst"></div>
@@ -214,6 +239,7 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
 <div id="loader">
   <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#e8cf95" stroke-width="1.4"/><path d="M50 26v48M26 50h48" stroke="#c9a45c" stroke-width="1"/></svg>
   <div class="lt">Cogito</div>
+  <div class="pct" id="pct">0%</div>
 </div>
 
 <header id="hdr">
@@ -235,6 +261,7 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
   <canvas id="gl"></canvas>
   <div class="wrap hero-inner">
     <div class="eyebrow">Cogito Co., Ltd. · Since 2023</div>
+    <div class="eyebrow" style="margin-top:14px;letter-spacing:.22em;font-family:var(--serif);font-size:15px;color:#cfc8b6"><span id="typed"></span></div>
     <h1>생각을 소프트웨어로,<br><span class="gold-text">주식회사 코지토</span><em>응용 소프트웨어 개발 · 서비스 플랫폼</em></h1>
     <p class="hero-sub">주식회사 코지토는 2023년 설립된 소프트웨어 기업입니다. 응용 소프트웨어의 개발과 공급, 서비스 플랫폼 기술의 판매와 임대, 정보처리와 컴퓨터 운영 관련 사업을 함께 합니다.</p>
     <div class="hero-btns">
@@ -258,12 +285,7 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
         <p><strong>코지토(Cogito)</strong>는 라틴어로 ‘생각한다’를 뜻합니다. 주식회사 코지토는 사람들이 매일 쓰는 작은 프로그램부터 서비스 플랫폼까지, <strong>생각을 짜임새 있는 소프트웨어로</strong> 만드는 회사입니다.</p>
         <p>2023년 1월 설립 이후 응용 소프트웨어 개발·공급, 서비스 플랫폼 기술 판매·임대, 저작물 컴퓨터프로그램 제조·판매·임대를 중심으로 사업을 이어 오고 있습니다.</p>
         <p>거창한 말보다 <strong>실제로 작동하는 제품</strong>을 먼저 만듭니다. 직접 기획하고, 만들고, 출시하고, 운영합니다.</p>
-        <div class="stat-row">
-          <div class="stat"><b data-count="2023">0</b><span>설립 연도</span></div>
-          <div class="stat"><b data-count="6">0</b><span>사업 분야</span></div>
-          <div class="stat"><b data-count="2">0</b><span>출시 제품</span></div>
-        </div>
-      </div>
+              </div>
       <div class="brain-box reveal">
         <svg viewBox="0 0 400 400" aria-hidden="true">
           <circle class="ring ring2" cx="200" cy="200" r="186"/>
@@ -296,12 +318,12 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
     <h2 class="reveal">코지토가 하는 <span class="gold-text">일</span></h2>
     <p class="lead reveal">등기된 사업 목적을 바탕으로, 소프트웨어 개발과 플랫폼 사업을 폭넓게 다룹니다.</p>
     <div class="area-grid">
-      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M14 16l-8 8 8 8M34 16l8 8-8 8M20 36l8-24"/></svg><div class="num">01</div><h3>응용 소프트웨어 개발·공급</h3><p>Application Software</p></div>
-      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="22" rx="3"/><path d="M16 38h16M24 32v6"/></svg><div class="num">02</div><h3>서비스 플랫폼 기술 판매·임대</h3><p>Service Platform</p></div>
-      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M12 10h18l8 8v20H12z"/><path d="M30 10v8h8"/><path d="M18 26h12M18 32h8"/></svg><div class="num">03</div><h3>저작물 컴퓨터프로그램 제조·판매·임대</h3><p>Software Product</p></div>
-      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="10" rx="2"/><rect x="10" y="22" width="28" height="10" rx="2"/><circle cx="16" cy="13" r="1.4"/><circle cx="16" cy="27" r="1.4"/></svg><div class="num">04</div><h3>정보처리·컴퓨터 운영</h3><p>IT Operation</p></div>
-      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M10 34l10-12 8 7 10-16"/><circle cx="10" cy="34" r="3"/><circle cx="38" cy="13" r="3"/></svg><div class="num">05</div><h3>소프트웨어 컨설팅·교육</h3><p>Consulting &amp; Education</p></div>
-      <div class="area reveal"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M10 14h28l-3 20H13z"/><path d="M18 14a6 6 0 0 1 12 0"/></svg><div class="num">06</div><h3>전자상거래·통신판매</h3><p>E-Commerce</p></div>
+      <div class="area reveal glow-border"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M14 16l-8 8 8 8M34 16l8 8-8 8M20 36l8-24"/></svg><div class="num">01</div><h3>응용 소프트웨어 개발·공급</h3><p>Application Software</p></div>
+      <div class="area reveal glow-border"><span class="glare"></span><svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="22" rx="3"/><path d="M16 38h16M24 32v6"/></svg><div class="num">02</div><h3>서비스 플랫폼 기술 판매·임대</h3><p>Service Platform</p></div>
+      <div class="area reveal glow-border"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M12 10h18l8 8v20H12z"/><path d="M30 10v8h8"/><path d="M18 26h12M18 32h8"/></svg><div class="num">03</div><h3>저작물 컴퓨터프로그램 제조·판매·임대</h3><p>Software Product</p></div>
+      <div class="area reveal glow-border"><span class="glare"></span><svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="10" rx="2"/><rect x="10" y="22" width="28" height="10" rx="2"/><circle cx="16" cy="13" r="1.4"/><circle cx="16" cy="27" r="1.4"/></svg><div class="num">04</div><h3>정보처리·컴퓨터 운영</h3><p>IT Operation</p></div>
+      <div class="area reveal glow-border"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M10 34l10-12 8 7 10-16"/><circle cx="10" cy="34" r="3"/><circle cx="38" cy="13" r="3"/></svg><div class="num">05</div><h3>소프트웨어 컨설팅·교육</h3><p>Consulting &amp; Education</p></div>
+      <div class="area reveal glow-border"><span class="glare"></span><svg viewBox="0 0 48 48"><path d="M10 14h28l-3 20H13z"/><path d="M18 14a6 6 0 0 1 12 0"/></svg><div class="num">06</div><h3>전자상거래·통신판매</h3><p>E-Commerce</p></div>
     </div>
   </div>
 </section>
@@ -312,14 +334,14 @@ footer .fbrand{font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
     <div class="kicker reveal">Works</div>
     <h2 class="reveal">직접 만드는 <span class="gold-text">프로젝트</span></h2>
     <div class="work-grid">
-      <div class="wcard reveal tilt"><span class="glare"></span>
+      <div class="wcard reveal tilt glow-border"><span class="glare"></span>
         <svg class="deco" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34"/><path d="M50 16v68M16 50h68"/></svg>
         <div class="tag">Android · iOS</div>
         <h3>알지톡</h3>
         <p>내 목소리로 녹음한 소원을 반복해서 들려주는 모바일 앱. 소원을 녹음하고 나누는 소셜 기능을 담았습니다.</p>
         <div class="meta"><span>패키지 · com.museedle.algetalk</span><span>플랫폼 · Android / iOS</span></div>
       </div>
-      <div class="wcard reveal tilt"><span class="glare"></span>
+      <div class="wcard reveal tilt glow-border"><span class="glare"></span>
         <svg class="deco" viewBox="0 0 100 100"><path d="M20 60c10-24 50-24 60 0"/><circle cx="50" cy="44" r="10"/></svg>
         <div class="tag">Android · iOS</div>
         <h3>달숨</h3>
@@ -485,6 +507,55 @@ document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
     b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();var px=e.clientX-r.left-r.width/2,py=e.clientY-r.top-r.height/2;b.style.transform='translate('+px*.25+'px,'+py*.35+'px)'});
     b.addEventListener('mouseleave',function(){b.style.transform=''});
   });
+})();
+
+/* ===== round 2 features ===== */
+(function(){
+  /* loader percent */
+  var pct=document.getElementById('pct'),n=0;
+  var ti=setInterval(function(){n=Math.min(100,n+Math.random()*17|0);pct.textContent=n+'%';if(n>=100)clearInterval(ti)},90);
+
+  /* typing */
+  var words=['소프트웨어 개발','서비스 플랫폼','모바일 앱','직접 만들고 출시합니다'];
+  var el=document.getElementById('typed'),wi=0,ci=0,del=false;
+  (function tick(){
+    var w=words[wi];
+    if(!del){ci++;if(ci>w.length)  {del=true;setTimeout(tick,1200);return}}
+    else{ci--;if(ci<=0){del=false;wi=(wi+1)%words.length}}
+    el.textContent=w.slice(0,ci);
+    setTimeout(tick,del?40:80);
+  })();
+
+  /* right dots */
+  var dots=[].slice.call(document.querySelectorAll('#dots a'));
+  var secs=dots.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  var dio=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){var i=secs.indexOf(e.target);dots.forEach(function(d,k){d.classList.toggle('on',k===i)})}
+  })},{threshold:.35});
+  secs.forEach(function(s){if(s)dio.observe(s)});
+
+  /* site-wide gold dust */
+  var c=document.getElementById('dust'),ctx=c.getContext('2d');
+  var P=[],N=70;
+  function rs(){c.width=innerWidth;c.height=innerHeight}
+  rs();addEventListener('resize',rs);
+  for(var i=0;i<N;i++)P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.8+.4,s:Math.random()*.4+.12,a:Math.random()*6.28});
+  (function loop(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(var i=0;i<N;i++){var p=P[i];p.y-=p.s;p.x+=Math.sin(p.a+=.004)*.4;if(p.y<-6){p.y=innerHeight+6;p.x=Math.random()*innerWidth}
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fillStyle='rgba(232,207,149,'+(.25+Math.sin(p.a)*.2)+')';ctx.fill()}
+    requestAnimationFrame(loop);
+  })();
+
+  /* marquee speed reacts to scroll velocity */
+  var track=document.querySelector('.marquee-track'),last=scrollY,vel=0;
+  addEventListener('scroll',function(){vel=Math.min(0.6,Math.abs(scrollY-last)*0.004);last=scrollY},{passive:true});
+  (function m(){if(track){track.style.transform='translateX('+(-(performance.now()*0.03)%50)+'%)';}requestAnimationFrame(m)})();
+
+  /* title rise on scroll */
+  document.querySelectorAll('h2').forEach(function(h){h.classList.add('rise')});
+  var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');rio.unobserve(e.target)}})},{threshold:.3});
+  document.querySelectorAll('.rise').forEach(function(x){rio.observe(x)});
 })();
 </script>
 </body>
